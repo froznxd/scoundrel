@@ -28,6 +28,7 @@ function Game.new()
     local weaponSlotX = (screenWidth - cardWidth) / 2
     local weaponSlotY = screenHeight - cardHeight - 200
 
+    self.cardDimensions = { width = cardWidth, height = cardHeight }
     self.roomSlots = Slots.createSlots(slotStartX, slotStartY, cardWidth, cardHeight, slotSpacing)
     self.weaponSlot = Slots.createWeaponSlot(weaponSlotX, weaponSlotY, cardWidth, cardHeight)
 
@@ -47,23 +48,43 @@ function Game.new()
     return self
 end
 
----draws the card to slots
-function Game:newRoom()
-    for _, slot in ipairs(self.roomSlots) do
-        table.insert(self.discardedCards, slot.card)
-        self.roomSlots.card = nil
+---checks if the player can move to the next room
+---@return boolean
+function Game:canMoveToNextRoom()
+    local canMove = false
+    if Slots.getNumberOfCardsInRoom(self.roomSlots) <= 1 then
+        canMove = true
     end
 
-    for i = 1, 4 do
-        if #self.deck.cards == 0 then
-            self.roomSlots[i].card = nil
-        else
-            local card = table.remove(self.deck.cards, 1)
-            card:moveCardToPosition(self.roomSlots[i].x, self.roomSlots[i].y)
-            self.roomSlots[i].card = card
-            card:flipCardUp()
-            self.roomSlots[i].card = card
-        end
+    return canMove
+end
+
+---draws the card to slots
+function Game:newRoom()
+    -- if the player can't move to the next room, don't move to the next room
+    if not self:canMoveToNextRoom() then return end
+
+    local cardsRemainingInRoom = Slots.getCardsInRoom(self.roomSlots)
+    local numberOfCardsToDraw = 4
+
+    -- if the deck has less cards than the number of cards to draw, draw all the cards in the deck
+    if #self.deck.cards < numberOfCardsToDraw then
+        numberOfCardsToDraw = #self.deck.cards + 1
+    end
+
+    -- if the room has only one card, move it to the first slot
+    if #cardsRemainingInRoom == 1 then
+        cardsRemainingInRoom[1]:moveCardToPosition(self.roomSlots[1].x, self.roomSlots[1].y)
+        self.roomSlots[1].card = cardsRemainingInRoom[1]
+    end
+
+    -- draw new cards to the room
+    for i = 1 + #cardsRemainingInRoom, numberOfCardsToDraw do
+        local card = table.remove(self.deck.cards, 1)
+        card:moveCardToPosition(self.roomSlots[i].x, self.roomSlots[i].y)
+        self.roomSlots[i].card = card
+        card:flipCardUp()
+        self.roomSlots[i].card = card
     end
 end
 
@@ -126,7 +147,8 @@ function Game:draw()
     end
 
     -- draw weapon slot
-    Slots.drawWeaponSlot(self.weaponSlot, self.player.isWeaponEquipped)
+    Slots.drawWeaponSlot(self.weaponSlot, self.player.isWeaponEquipped, self.cardDimensions.width,
+    self.cardDimensions.height, self.player.weaponDamage)
 
     -- draw common UI
     commonUi.drawHP(self.player.hp)
