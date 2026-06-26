@@ -53,7 +53,7 @@ local function drawCardClassOnSlot(slots)
     love.graphics.setColor(1, 1, 1, 1)
 end
 
-local function drawWeaponSlot(weaponSlot, isWeaponEquipped)
+local function drawWeaponSlot(weaponSlot, isWeaponEquipped, cardWidth, cardHeight, durability)
     local r, g, b = constants.GOLD_COLOR[1], constants.GOLD_COLOR[2], constants.GOLD_COLOR[3]
     local glowLayers = { { spread = 12, alpha = 0.05 }, { spread = 8, alpha = 0.1 }, { spread = 4, alpha = 0.15 } }
 
@@ -69,10 +69,38 @@ local function drawWeaponSlot(weaponSlot, isWeaponEquipped)
         end
     end
 
+    -- draw durability meter for weapon
+    love.graphics.setFont(slotFont)
+    love.graphics.setColor(constants.GRAY_COLOR)
+    love.graphics.print("Durability: " .. durability, weaponSlot.x + cardWidth + 20,
+        weaponSlot.y + cardHeight / 2 - slotFont:getHeight() / 2)
+    love.graphics.setColor(1, 1, 1, 1)
+    love.graphics.setFont(defaultFont)
+
     -- draw weapon slot border
     love.graphics.setColor(r, g, b, 1)
     love.graphics.rectangle("line", weaponSlot.x, weaponSlot.y, weaponSlot.w, weaponSlot.h, 6, 6)
     love.graphics.setColor(1, 1, 1, 1)
+end
+
+local function getNumberOfCardsInRoom(slots)
+    local numberOfCards = 0
+    for _, slot in ipairs(slots) do
+        if slot.card then
+            numberOfCards = numberOfCards + 1
+        end
+    end
+    return numberOfCards
+end
+
+local function getCardsInRoom(slots)
+    local cardsInRoom = {}
+    for _, slot in ipairs(slots) do
+        if slot.card then
+            cardsInRoom[#cardsInRoom + 1] = slot.card
+        end
+    end
+    return cardsInRoom
 end
 
 return {
@@ -80,5 +108,7 @@ return {
     drawSlots = drawSlots,
     drawCardClassOnSlot = drawCardClassOnSlot,
     createWeaponSlot = createWeaponSlot,
-    drawWeaponSlot = drawWeaponSlot
+    drawWeaponSlot = drawWeaponSlot,
+    getNumberOfCardsInRoom = getNumberOfCardsInRoom,
+    getCardsInRoom = getCardsInRoom
 }
