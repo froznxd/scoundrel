@@ -29,15 +29,33 @@ function Player:takeDamage(card)
     local currentHP = self.hp
     local weaponDamage = self.weaponDamage
 
+    -- tracks the durability damage of the weapon
+    local durabilityDamage = 0
+
+    -- tracks the total damage taken by the player
     local totalDamage = 0
 
+    -- if the monster damage is less than the weapon damage = monster is killed
     if (monsterDamage <= weaponDamage) then
         totalDamage = 0
+
+        -- deduct the durability damage from the weapon damage as monster is killed
+        durabilityDamage = monsterDamage
+
+        -- if the monster damage is greater than the weapon damage = player blocks some damage
     else
         totalDamage = monsterDamage - weaponDamage
+
+        -- deduct 1 durability damage as player blocks some damage with the weapon
+        durabilityDamage = 1
     end
 
+    -- deduct durability damage from weapon damage
+    self.weaponDamage = weaponDamage - durabilityDamage
+
+    -- deduct total damage from player's hp
     self.hp = currentHP - totalDamage
+
     if (self.hp < 0) then self.hp = 0 end
 end
 
